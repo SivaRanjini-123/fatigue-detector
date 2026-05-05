@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-Time Fatigue Detector</title>
+</head>
+<body>
+
+<h2>Real-Time Cognitive Fatigue Detection</h2>
+
+<textarea id="codeInput" rows="10" cols="50" placeholder="Start typing code..."></textarea>
+<br><br>
+
+<button onclick="checkFatigue()">Check Fatigue</button>
+
+<h3 id="result">Fatigue Level: -</h3>
+
+<script>
+let typingData = [];
+let lastTime = Date.now();
+
+const box = document.getElementById("codeInput");
+
+box.addEventListener("keydown", () => {
+    let now = Date.now();
+    typingData.push(now - lastTime);
+    lastTime = now;
+});
+
+function checkFatigue() {
+    fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({data: typingData})
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerText =
+            "Fatigue Level: " + data.prediction;
+    });
+
+    typingData = []; // reset after check
+}
+</script>
+
+</body>
+</html>
